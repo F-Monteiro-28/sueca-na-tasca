@@ -1,0 +1,9 @@
+{
+  "name": "sueca-na-tasca",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sueca na tasca: jogo de sueca em 3D para jogar com amigos",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.23.4" }
+}

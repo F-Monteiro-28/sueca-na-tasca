@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sueca na tasca</title>
+<meta name="claude:search" content="Jogo de sueca portuguesa em 3D, para quatro jogadores em duas equipas. Cada pessoa escolhe uma personagem, que entra numa tasca de azulejos e se senta à mesa, e joga vazas com trunfo contra o computador ou online com amigos. Tem lobby com código de mesa, convites e escolha de parceiro. Também conhecido como jogo de cartas de vazas, parecido com bisca.">
+<style>
+@font-face{font-family:"Rozha One";src:url(fonts/rozha.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(fonts/alegreya-500.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(fonts/alegreya-700.woff2);font-display:swap}
+@font-face{font-family:"Zilla Slab";font-weight:600;src:url(fonts/zilla.woff2);font-display:swap}
+:root{--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42'%3E%3Cpath fill='%23f4f7fb' d='M0 0h42v42H0z'/%3E%3Cg fill='none' stroke='%231d4aa8' stroke-width='1.8'%3E%3Ccircle cx='0' cy='0' r='5'/%3E%3Ccircle cx='0' cy='14' r='5'/%3E%3Ccircle cx='0' cy='28' r='5'/%3E%3Ccircle cx='0' cy='42' r='5'/%3E%3Ccircle cx='14' cy='0' r='5'/%3E%3Ccircle cx='14' cy='14' r='5'/%3E%3Ccircle cx='14' cy='28' r='5'/%3E%3Ccircle cx='14' cy='42' r='5'/%3E%3Ccircle cx='28' cy='0' r='5'/%3E%3Ccircle cx='28' cy='14' r='5'/%3E%3Ccircle cx='28' cy='28' r='5'/%3E%3Ccircle cx='28' cy='42' r='5'/%3E%3Ccircle cx='42' cy='0' r='5'/%3E%3Ccircle cx='42' cy='14' r='5'/%3E%3Ccircle cx='42' cy='28' r='5'/%3E%3Ccircle cx='42' cy='42' r='5'/%3E%3C/g%3E%3Cpath fill='%23f5b82e' d='M7 5l2 2-2 2-2-2zM7 19l2 2-2 2-2-2zM7 33l2 2-2 2-2-2zM21 5l2 2-2 2-2-2zM21 19l2 2-2 2-2-2zM21 33l2 2-2 2-2-2zM35 5l2 2-2 2-2-2zM35 19l2 2-2 2-2-2zM35 33l2 2-2 2-2-2z'/%3E%3C/svg%3E");color-scheme:light;--ink:#14203c;--azul:#1d4aa8;--tinto:#8c1f33;--gema:#f5b82e;--cal:#fff;--fio:#c9d4ea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#2a1710}
+body{font-variant-numeric:lining-nums;color:var(--ink);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,h3{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:0;border-radius:6px;background:#e7edf9;color:var(--ink);font-weight:700;cursor:pointer}
+button:hover{background:#d5e0f5}
+button.go{background:var(--tinto);color:#fff}button.go:hover{background:#a3283f}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gema);outline-offset:2px}
+input[type=range]{width:160px;padding:0;border:0;background:none;accent-color:var(--azul)}
+input{width:100%;min-height:44px;font-size:17px;padding:8px 12px;border:2px solid var(--fio);border-radius:6px;background:#fff}
+.lin{display:flex;gap:8px;flex-wrap:wrap}.lin>*{flex:1 1 auto}
+label,.rot{font-weight:700;display:block;margin-bottom:6px}
+.nota{font-size:15px;color:#47557a}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Mesa de sueca numa tasca, em 3D"></canvas>
+
+<p id="carga" role="status">A preparar a tasca…</p>
+<div id="porta" hidden><button id="entrar0">Entrar na tasca</button></div>
+
+<style>
+select.esc{font:inherit;font-size:17px;padding:8px 10px;border-radius:8px;border:2px solid #1d2a55;background:#fff;color:#1d2a55;width:236px;cursor:pointer}select.esc:focus-visible{outline:3px solid #f4b62e;outline-offset:2px}
+#porta{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(24,14,9,.72)}#porta[hidden]{display:none}#entrar0{font:400 38px "Rozha One",Georgia,serif;padding:18px 44px;border:0;border-radius:10px;background:#f4b62e;color:#2a1a10;cursor:pointer;box-shadow:0 6px 0 #a8700f,0 14px 30px rgba(0,0,0,.45)}#entrar0:hover{background:#ffc94a}#entrar0:active{translate:0 4px;box-shadow:0 2px 0 #a8700f}#entrar0:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#carga{position:fixed;inset:auto 0 46%;text-align:center;color:#f1e9d8;font:400 28px "Rozha One",Georgia,serif}
+#inicio,#lobby{position:fixed;inset:0;pointer-events:none;color:#fff}
+#inicio>*,#lobby>*{pointer-events:auto}
+#inicio::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#1a0c07b8 0,#1a0c0770 32%,#1a0c0700 62%),linear-gradient(0deg,#1a0c07b3 0,#1a0c0700 34%)}
+.placa{position:absolute;left:clamp(16px,4vw,64px);top:clamp(16px,4.5vh,48px);background:#fdfdfb;color:var(--azul);padding:.28em .5em .34em;font:400 clamp(38px,5.6vw,84px)/.95 "Rozha One",Georgia,serif;border:clamp(10px,1.2vw,16px) solid;border-image:var(--tile) 14 round;box-shadow:0 10px 30px #0007}
+.placa h1{font:inherit}
+.leque{position:absolute;left:clamp(16px,5vw,84px);bottom:clamp(-30px,-2vh,0px);display:flex;perspective:1100px}
+.mc{--w:clamp(118px,12.4vw,190px);width:var(--w);aspect-ratio:250/350;padding:0;min-height:0;background:none;border-radius:6%;position:relative;margin-right:calc(var(--w)*-.05);transform-origin:50% 130%;transform:rotate(var(--r)) translateY(var(--y));transition:transform .28s cubic-bezier(.2,.9,.3,1.25);box-shadow:-6px 8px 22px #0007;animation:dar .6s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*70ms)}
+@keyframes dar{from{transform:translate(60vw,-60vh) rotate(200deg);opacity:0}}
+.mc:hover,.mc:focus-visible{background:none;transform:rotate(calc(var(--r)*.25)) translateY(calc(var(--y) - 17%)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.1);z-index:3;outline:0}
+.mc canvas{width:100%;height:100%;display:block;border-radius:6%}
+.mc::after{content:"";position:absolute;inset:0;border-radius:6%;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),#fff9,#fff0 46%);opacity:0;transition:opacity .2s;pointer-events:none}
+.mc:hover::after{opacity:.8}
+.mc span{position:absolute;left:0;right:0;top:57%;background:var(--tinto);color:#fff;font:400 clamp(16px,1.6vw,25px)/1.02 "Rozha One",Georgia,serif;padding:.42em .3em .5em;box-shadow:0 3px 10px #0006;transition:background .2s,color .2s}
+.mc:hover span,.mc:focus-visible span{background:var(--gema);color:var(--ink)}
+.mc:active{transition-duration:.08s;transform:rotate(0) translateY(calc(var(--y) - 11%)) scale(1.04)}
+.dizer{position:absolute;left:clamp(16px,5vw,84px);bottom:calc(clamp(118px,12.4vw,190px)*1.4 + clamp(34px,7vh,76px));font:400 clamp(24px,2.6vw,38px)/1.05 "Rozha One",Georgia,serif;text-shadow:0 2px 12px #000a}
+.volta.alto{bottom:calc(clamp(118px,12.4vw,190px)*1.4 + clamp(34px,7vh,76px) + clamp(38px,4.4vw,60px));left:clamp(16px,5vw,84px)}
+.volta{position:absolute;left:clamp(16px,4vw,64px);bottom:18px;background:#fff;z-index:4}
+#quem{position:absolute;right:clamp(12px,2.5vw,40px);bottom:clamp(12px,3vh,30px);width:min(410px,44vw);display:grid;gap:10px}
+#quem input{background:#fffffff2;color:var(--ink);font-weight:700;border-color:transparent;text-align:center}
+.gente{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.gente button{padding:0;min-height:0;aspect-ratio:1;border-radius:50%;overflow:hidden;border:3px solid #fff8;background:#0004;transition:transform .2s cubic-bezier(.2,.9,.3,1.5),border-color .2s}
+.gente button:hover{transform:translateY(-7px) scale(1.12)}
+.gente button[aria-pressed=true]{border-color:var(--gema);transform:scale(1.08)}
+.gente img,.lug img{width:100%;height:100%;display:block;object-fit:cover}
+.cores{display:flex;gap:9px;justify-content:center}.cores button{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:3px solid #fff8;transition:transform .2s}
+.cores button:hover{transform:scale(1.18)}.cores button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--gema)}
+.folha{background:#fdfdfb;color:var(--ink);border-radius:8px;padding:22px;box-shadow:0 14px 40px #0008;display:grid;gap:14px}
+.sel button[aria-pressed=true]{background:var(--azul);color:#fff}
+#v-amigos,#v-opcoes,#v-avatar{position:absolute;left:clamp(16px,5vw,84px);bottom:84px;width:min(420px,46vw);max-height:calc(100% - 100px);overflow:auto;z-index:2;animation:sobe .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes sobe{from{transform:translateY(40px);opacity:0}}
+.folha h2{font-size:32px;color:var(--azul)}
+#codigo{font:400 30px "Rozha One",Georgia,serif;text-align:center;text-transform:uppercase;letter-spacing:.14em;color:var(--tinto)}
+#codigo::placeholder{letter-spacing:0;font-size:19px;text-transform:none}
+.op{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}.op>b{font-size:18px}
+@media(max-width:900px){.gente{gap:4px}.mc{margin-right:calc(var(--w)*-.12)}}
+</style>
+<main id="inicio">
+  <div class="placa"><h1>Sueca na tasca</h1></div>
+  <p class="dizer" id="dizer"></p>
+  <nav class="leque" id="leque" aria-label="Menu"></nav>
+  <section class="folha" id="v-amigos" hidden aria-label="Jogar com amigos"><h2>Com amigos</h2>
+    <button class="go" id="entrarlink" hidden></button><button class="go" id="criar" disabled>Criar mesa nova</button>
+    <form class="lin" id="fcod"><input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Código da mesa" placeholder="Código" style="flex:1 1 120px"><button id="entrar" disabled>Entrar</button></form>
+    <p class="nota" id="rede" role="status">A ligar ao modo online…</p></section>
+  <section class="folha" id="v-opcoes" hidden aria-label="Opções"><h2>Opções</h2>
+    <div><span class="rot" id="r5">Gráficos</span><div class="lin sel" id="gfx" role="group" aria-labelledby="r5"></div></div>
+    <div><span class="rot" id="r6">Cor da toalha</span><div class="cores" id="pano" role="group" aria-labelledby="r6" style="justify-content:flex-start"></div></div>
+    <div class="op"><b>Ecrã</b><button id="o-cheio"></button></div><div class="op"><label for="o-res" style="margin:0;font-size:18px">Resolução</label><select id="o-res" class="esc"></select></div><div class="op"><label for="o-cap" style="margin:0;font-size:18px">Limite de FPS</label><select id="o-cap" class="esc"></select></div>
+    <div class="op"><b>Som</b><button id="o-som"></button></div><div class="op"><label for="o-vol" style="margin:0;font-size:18px">Volume das cartas</label><input type="range" id="o-vol" min="0" max="100" step="5"></div><div class="op"><label for="o-mus" style="margin:0;font-size:18px">Música do menu</label><input type="range" id="o-mus" min="0" max="100" step="5"></div><div class="op"><b>Contar pontos no jogo</b><button id="o-pts"></button></div><div class="op"><b>Mostrar FPS</b><button id="o-fps"></button></div><div class="op"><b>Decoração de Natal</b><button id="o-natal"></button></div>
+    <button id="o-regras">Ver as regras da sueca</button></section>
+  <section class="folha" id="v-avatar" hidden aria-label="Personalizar"><h2>O teu avatar</h2><p class="nota" style="margin:0">Escolhe a personagem e a cor em baixo, à direita. Aqui mudas o resto. É tudo de graça.</p><div id="avlista" style="display:grid;gap:14px"></div><div class="lin"><button id="avsorte">À sorte</button><button id="avlimpa">Tirar tudo</button></div></section>
+  <button class="volta" id="volta" hidden>Voltar</button>
+  <div id="quem"><input id="nome" maxlength="14" autocomplete="off" aria-label="O teu nome" placeholder="Escreve o teu nome"><div class="gente" id="gente" role="group" aria-label="Personagem"></div><div class="cores" id="cores" role="group" aria-label="Cor da camisola"></div><button id="personalizar" class="go">Personalizar avatar, cadeira e bebida</button></div>
+</main>
+
+<style>
+#lobby::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#1a0c07f2 0,#1a0c0799 34%,#1a0c0700 58%)}
+#lobby .placa{font-size:clamp(34px,4vw,58px);color:var(--tinto);letter-spacing:.08em;padding:.14em .4em .2em}
+#lobby .placa small{display:block;font:700 15px/1.2 "Alegreya Sans",sans-serif;letter-spacing:0;color:var(--ink)}
+#ltopo{position:absolute;right:16px;top:16px;display:flex;gap:8px}
+#ltopo button{background:#fff}
+#mesa{position:absolute;left:0;right:0;bottom:16px;display:grid;gap:12px;justify-items:center;padding:0 16px}
+#lmsg{font:400 clamp(19px,1.9vw,27px)/1.1 "Rozha One",Georgia,serif;text-align:center;text-shadow:0 2px 10px #000}
+#equipas{display:flex;gap:clamp(18px,4vw,64px);justify-content:center}
+.eq{display:grid;grid-template-columns:auto auto;gap:8px 10px;justify-content:center}
+.eq h3{grid-column:1/-1;font-size:clamp(18px,1.7vw,24px);text-align:center;color:#fff}
+.lug{width:clamp(96px,10.4vw,150px);aspect-ratio:250/330;padding:7px 7px 0;border-radius:9px;background:#fff;color:var(--ink);display:grid;grid-template-rows:minmax(0,1fr) auto;box-shadow:0 8px 22px #0008;transition:transform .22s cubic-bezier(.2,.9,.3,1.3),box-shadow .2s;position:relative;overflow:hidden}
+.lug:hover{background:#fff;transform:translateY(-10px) rotate(-1.5deg)}
+.lug img{border-radius:5px;min-height:0}
+.lug b{padding:5px 2px 7px;font-size:clamp(14px,1.25vw,18px);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lug.vago{padding:0;background:none;display:block}.lug.vago canvas{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}.lug.vago b{position:absolute;left:8%;right:8%;top:42%;background:#fff;border-radius:4px;white-space:normal}
+.lug.eu{box-shadow:0 0 0 4px var(--gema),0 8px 22px #0008}.lug.pego{transform:translateY(-16px) rotate(2deg);box-shadow:0 0 0 4px #fff,0 18px 30px #000a}
+.lug i{position:absolute;right:10px;top:10px;font-style:normal;font-size:13px;font-weight:700;background:var(--gema);border-radius:4px;padding:1px 7px}
+#anf{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+#anf .lin{flex-wrap:nowrap}#anf button{background:#fff}#anf .sel button[aria-pressed=true]{background:var(--azul)}
+#comecar{font:400 23px "Rozha One",Georgia,serif;padding:8px 30px 11px;background:var(--gema)!important;color:var(--ink)}#comecar:hover{filter:brightness(1.08)}
+#ldica{font-size:16px;text-align:center;color:#f3e9da;max-width:70ch}
+#convite{position:absolute;right:16px;top:72px;width:min(330px,60vw);padding:16px;gap:10px;z-index:2;animation:sobe .3s}
+#convite h3{font-size:23px;color:var(--azul)}
+#online{display:grid;gap:6px}#online div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+claude-share{display:block}claude-share button{width:100%}
+</style>
+<section id="lobby" hidden aria-label="Mesa online">
+  <div class="placa"><small>Código da mesa</small><span id="cod"></span></div>
+  <div id="ltopo"><button id="abreconv" aria-expanded="true">Convidar amigos</button><button id="sair1">Sair</button></div>
+  <aside class="folha" id="convite"><h3>Convidar</h3>
+    <div class="lin" style="flex-wrap:nowrap"><input id="lig" readonly aria-label="Ligação da mesa"><button id="copiar" style="flex:none">Copiar</button></div>
+    <button id="steamconv" class="go" hidden style="width:100%;margin-top:10px">Convidar amigos do Steam</button>
+    <claude-share hidden><button>Dar acesso por email</button></claude-share>
+    <p class="nota" id="acesso">Quem ainda não tem acesso à página precisa primeiro de um convite por email e de iniciar sessão no Claude.</p>
+    <div id="online"></div></aside>
+  <div id="mesa"><p id="lmsg" role="status"></p><div id="equipas"></div><p id="ldica"></p>
+    <div id="anf"><button id="sortear">Sortear equipas</button><div class="lin sel" id="nivel2" role="group" aria-label="Nível do computador nos lugares vazios"></div><button class="go" id="comecar">Começar</button></div></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button,#hud .t{pointer-events:auto}
+#papel{position:absolute;left:14px;top:14px;display:flex;gap:18px;align-items:center;background:#fdfdfb;padding:6px 14px;border:8px solid;border-image:var(--tile) 14 round;box-shadow:0 8px 22px #0007;font-size:19px}
+#papel .r{display:grid;grid-template-columns:auto auto auto;gap:0 10px;align-items:center;font-weight:700}
+#papel svg{display:block}
+#trunfo{display:flex;gap:8px;align-items:center;border-left:2px solid var(--fio);padding-left:14px;line-height:1.15}
+#trunfo b{display:block;font-size:17px}#trunfo span{font-size:14px;color:#47557a}
+#bar{position:absolute;right:14px;top:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#bar button{background:#1b2547e6;color:#fff;padding:8px 14px;box-shadow:0 4px 14px #0006;transition:transform .15s,background .15s}
+#bar button:hover:enabled{background:var(--gema);color:var(--ink);transform:translateY(-2px)}
+#estado{position:absolute;bottom:16px;left:16px;translate:0;font-size:19px;background:var(--ink);color:#fff;font-weight:700;padding:6px 16px;border-radius:99px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#estado.alto{bottom:16px}
+#estado.vez{background:var(--gema);color:var(--ink)}
+.menu{position:absolute;right:14px;top:66px;display:grid;gap:6px;background:#fff;border-radius:6px;padding:10px;box-shadow:0 3px 0 #0005;min-width:190px;pointer-events:auto}
+.tag{position:fixed;left:0;top:0;text-align:center;pointer-events:none;will-change:transform;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tag b{background:#fff;padding:2px 10px;border-radius:4px;font-size:15px;white-space:nowrap}
+.tag b i{font-style:normal;font-weight:500;font-size:13px;color:#47557a;margin-left:6px}
+.tag.vez b{background:var(--gema)}.tag.vez b i{color:var(--ink)}
+.tag q{quotes:none;background:var(--ink);color:#fff;border-radius:14px 14px 14px 3px;padding:4px 12px;font-weight:700;white-space:nowrap}
+#fps{position:fixed;right:10px;bottom:10px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:2px 10px;border-radius:4px;font-variant-numeric:tabular-nums;z-index:3}
+#mao{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#vaza::first-letter{text-transform:uppercase}
+@media(max-width:860px){.gr{display:none}#papel{left:8px;right:8px;top:8px;padding:6px 10px;gap:10px;justify-content:space-between}#trunfo{padding-left:10px}#bar{left:8px;right:8px;top:78px;justify-content:space-between;gap:4px}#bar button{flex:1;padding:6px 2px;font-size:15px}.menu{right:8px;top:128px}}
+@media(max-width:520px) and (orientation:portrait){#estado{bottom:calc(var(--mh,33%) + 8px)}}
+</style>
+<div id="tags"></div><div id="fps" hidden></div>
+<section id="hud" hidden aria-label="Jogo">
+  <div id="papel"><div class="r" id="riscos"></div><div id="trunfo"></div></div>
+  <div id="bar"><button id="dica">Dica</button><button id="vaza" aria-label="Última vaza"><span class="gr">Última </span>vaza</button><button id="acusa" hidden>Renúncia!</button><button id="camara">Câmara</button><button id="frases" aria-expanded="false">Frases</button><button id="mais" aria-expanded="false">Menu</button></div>
+  <div class="menu" id="mfrases" hidden></div>
+  <div class="menu" id="mmais" hidden><button id="regras">Regras</button><button id="pontos"></button><button id="som"></button><button id="bfps"></button><button id="sair2">Sair do jogo</button></div>
+  <div id="estado" role="status"></div>
+  <div id="mao" class="t" role="group" aria-label="As tuas cartas"></div>
+</section>
+
+<style>
+dialog{border:0;border-radius:8px;padding:24px;max-width:min(560px,94vw);max-height:88dvh;color:var(--ink);background:#fff;overflow:auto}
+dialog::backdrop{background:#14100ccc}
+dialog h2{font-size:34px;color:var(--azul);margin-bottom:14px}
+dialog h3{font-size:20px;margin:16px 0 4px}
+#conta{position:fixed;inset:auto 0 0;padding:90px clamp(16px,4vw,60px) 26px;background:linear-gradient(0deg,#1a0c07f7 0,#1a0c07e0 62%,#1a0c0700);color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,3vw,46px);align-items:center;animation:sobe .45s cubic-bezier(.2,.8,.3,1);z-index:2}
+#cw{display:flex}#cw .lug{width:clamp(86px,10vw,140px);transform:rotate(-6deg)}#cw .lug+.lug{transform:rotate(5deg) translateY(6px);margin-left:-18px}
+#conta h2{font-size:clamp(32px,4.6vw,64px);margin-bottom:12px}
+#conta .n{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:end;font:400 clamp(34px,4vw,56px)/1 "Rozha One",Georgia,serif}#conta .n small{font:700 16px "Alegreya Sans",sans-serif;display:block;margin-bottom:2px}
+#conta p{margin-top:12px;font-size:19px}
+.barra{height:22px;margin-bottom:12px;background:#c8364d;position:relative;display:flex;border-radius:3px}.barra i{background:#4f86ea;border-radius:3px 0 0 3px;transition:width .8s}.barra::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--gema)}
+.cd{display:grid;gap:14px;justify-items:center}#cr{display:grid;grid-template-columns:auto auto;gap:6px 12px;align-items:center;background:#fdfdfb;color:var(--ink);font-weight:700;padding:10px 16px;border-radius:5px}
+#prox{font:400 23px "Rozha One",Georgia,serif;padding:10px 26px 13px;background:var(--gema);color:var(--ink)}#prox:hover:enabled{filter:brightness(1.08)}
+#escolha{position:fixed;left:50%;bottom:7%;translate:-50% 0;text-align:center;color:#fff;z-index:2;animation:sobe .3s}
+#escolha p{font:400 30px "Rozha One",Georgia,serif;text-shadow:0 2px 12px #000;margin-bottom:12px}#escolha>div{display:flex;gap:14px}
+#escolha button{width:min(250px,42vw);padding:14px;background:#fdfdfb;box-shadow:0 10px 26px #0008;transition:transform .2s cubic-bezier(.2,.9,.3,1.4)}#escolha button:hover{background:var(--gema);transform:translateY(-8px)}#escolha b{display:block;font:400 25px "Rozha One",Georgia,serif}#escolha span{font-weight:500;font-size:16px}
+#anuncio{position:fixed;left:50%;top:32%;translate:-50% -50%;display:flex;gap:18px;align-items:center;background:#fdfdfb;color:var(--ink);padding:14px 26px 14px 14px;border:12px solid;border-image:var(--tile) 14 round;box-shadow:0 16px 44px #0009;z-index:3;pointer-events:none;animation:sobe .35s cubic-bezier(.2,.9,.3,1.3)}
+#anuncio canvas{width:84px;border-radius:5px;box-shadow:0 2px 8px #0005}#anuncio b{display:block;font:400 38px/1.1 "Rozha One",Georgia,serif;color:var(--tinto)}#anuncio span{font-size:18px}
+.ord{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}.ord div{background:#e7edf9;border-radius:4px;padding:6px 2px;line-height:1.15;font-size:15px}.ord b{display:block;font:400 26px "Rozha One",Georgia,serif;color:var(--azul)}
+#lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px;text-align:center;font-weight:700;font-size:15px}
+#lv canvas{width:100%;display:block;border-radius:8px;margin-bottom:6px}#lv .g canvas{outline:4px solid var(--gema);outline-offset:1px}#trunfo canvas{width:38px;border-radius:3px;display:block;box-shadow:0 0 0 1px #14203c33}
+#aviso{position:fixed;left:50%;top:16px;translate:-50% 0;background:var(--gema);padding:10px 12px 10px 18px;border-radius:8px;display:flex;gap:10px;align-items:center;font-weight:700;width:max-content;max-width:94vw;z-index:5;flex-wrap:wrap}
+#aviso button{background:#fff}#aviso button.go{background:var(--tinto)}
+</style>
+<section id="conta" hidden aria-label="Contagem"><div id="cw"></div><div class="cc"><h2 id="ct"></h2><div class="n"><span><small>Nós</small><span id="cn"></span></span><div class="barra"><i id="cb"></i></div><span><small>Eles</small><span id="ce"></span></span></div><p id="cx"></p></div><div class="cd"><div id="cr"></div><button class="go" id="prox">Baralhar outra vez</button></div></section>
+<div id="escolha" hidden role="group" aria-label="Tirar o trunfo"><p>Como tiras o trunfo?</p><div><button id="cima"><b>Por cima</b><span>9 para ti, o resto pela esquerda</span></button><button id="baixo"><b>Por baixo</b><span>10 para a direita, as últimas para ti</span></button></div></div>
+<div id="anuncio" hidden role="status"></div>
+<div id="aviso" role="status" hidden></div>
+<dialog id="dvaza"><h2>Última vaza</h2><div id="lv"></div><p id="lvt" style="margin-bottom:16px"></p><button class="fecha">Fechar</button></dialog>
+<dialog id="dregras"><h2>Regras da sueca</h2>
+<p>Quatro jogadores, duas equipas. Os parceiros sentam-se frente a frente. Cada um recebe 10 cartas e joga-se para a direita.</p>
+<h3>Pontos das cartas, da mais forte para a mais fraca</h3>
+<div class="ord"><div><b>A</b>Ás, 11</div><div><b>7</b>Sete, 10</div><div><b>K</b>Rei, 4</div><div><b>J</b>Valete, 3</div><div><b>Q</b>Dama, 2</div></div><p style="margin-top:6px">Depois vêm o 6, 5, 4, 3 e 2, que não valem pontos.</p>
+<h3>Dar as cartas</h3><p>Um jogador baralha, o parceiro dele parte e dá quem está à direita de quem partiu. Se tirar o trunfo por cima, fica com nove cartas e dá o resto pela esquerda. Se o tirar por baixo, dá dez a cada um pela direita e fica com as últimas.</p>
+<h3>Trunfo</h3><p>Quem dá vira uma carta, que fica à vista na mesa: esse naipe é o trunfo e ganha a todos os outros. Começa o jogador à direita de quem deu.</p>
+<h3>Assistir</h3><p>És obrigado a jogar o naipe da primeira carta da vaza. Se não o tiveres, jogas o que quiseres. As cartas de outro naipe ficam escuras.</p><h3>Renúncia</h3><p>Podes arriscar e jogar outro naipe tendo o pedido: clica duas vezes na carta escura. Se alguém da outra equipa carregar em Renúncia! antes de se voltar a baralhar, perdem 4 jogos. Quem acusa sem razão perde também 4 jogos. Os computadores também arriscam e também acusam.</p>
+<h3>Contagem</h3><p>Há 120 pontos em cada mão. Com 61 a 90 ganhas um jogo e com 91 ou mais ganhas dois. Se a equipa ganhar as dez vazas é bandeira: quatro jogos, e a partida acaba. Com 60 a 60 ninguém marca e a mão seguinte vale mais um jogo.</p>
+<h3>Partida</h3><p style="margin-bottom:18px">Ganha a equipa que chegar primeiro a quatro jogos.</p><button class="fecha">Fechar</button></dialog>
+
+<script src="three.min.js"></script>
+<script src="engine.js"></script>
+<script src="cards.js"></script>
+<script src="modelos.js"></script>
+<script src="render.js"></script>
+<script src="sala.js"></script>
+<script src="steam.js"></script>
+<script src="musica.js"></script>
+<script src="scene.js"></script>
+<script src="room.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

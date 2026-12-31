@@ -1,0 +1,62 @@
+PÔR A SUECA NA TASCA ONLINE, DE GRAÇA
+======================================
+
+No fim ficas com um endereço do género https://sueca-na-tasca.onrender.com
+que tu e os teus amigos abrem no browser. Ninguém precisa de instalar nada.
+
+Não custa nada e não pede cartão. Demora uns 10 minutos, uma só vez.
+
+
+PASSO 1. Guardar o jogo no GitHub
+---------------------------------
+1. Cria conta em https://github.com (grátis).
+2. Em cima à direita, carrega em "+" e depois em "New repository".
+3. Nome: sueca-na-tasca. Deixa "Public" ou escolhe "Private", tanto faz.
+   Carrega em "Create repository".
+4. Na página que aparece, carrega em "uploading an existing file".
+5. Abre a pasta do jogo no Explorador e arrasta para a página ESTAS coisas:
+      a pasta  jogo
+      server.js
+      package.json
+      render.yaml
+   NÃO arrastes a pasta node_modules (não é precisa e é enorme).
+6. Espera que acabe de carregar e carrega em "Commit changes".
+
+
+PASSO 2. Ligar o jogo no Render
+-------------------------------
+1. Cria conta em https://render.com e escolhe "Sign in with GitHub".
+2. Carrega em "New" e depois em "Web Service".
+3. Escolhe o repositório sueca-na-tasca. Se não aparecer, carrega em
+   "Configure account" e dá acesso a esse repositório.
+4. Confirma estes campos (normalmente já vêm preenchidos):
+      Language / Runtime:  Node
+      Region:              Frankfurt
+      Build Command:       npm install
+      Start Command:       node server.js
+      Instance Type:       Free
+5. Carrega em "Create Web Service" e espera 2 a 3 minutos.
+6. Quando disser "Live", o endereço está em cima, no topo da página.
+   É esse o link que mandas aos teus amigos.
+
+
+COMO SE JOGA DEPOIS
+-------------------
+- Abres o link, "Com amigos", "Criar mesa", e mandas o convite.
+- Os amigos abrem o convite e sentam-se.
+- Já não precisas do iniciar.bat nem de ter o teu PC ligado para os outros.
+
+
+O QUE TENS DE SABER SOBRE O PLANO GRÁTIS
+----------------------------------------
+- Se ninguém jogar durante 15 minutos, o jogo adormece. O primeiro a abrir
+  o link espera cerca de um minuto. Depois disso funciona normalmente.
+- Se o serviço reiniciar a meio, a mesa que estava aberta perde-se e é
+  preciso criar outra.
+
+
+ATUALIZAR O JOGO MAIS TARDE
+---------------------------
+No GitHub, entra no repositório, "Add file", "Upload files", arrasta os
+ficheiros novos por cima dos antigos e "Commit changes". O Render publica
+a versão nova sozinho em 2 a 3 minutos.

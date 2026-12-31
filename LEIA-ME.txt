@@ -1,0 +1,25 @@
+SUECA NA TASCA
+
+Precisas só do Node.js 18 ou mais recente. Não há mais nada a instalar.
+
+COMEÇAR
+  Windows: duplo clique em iniciar.bat
+  Mac ou Linux: node server.js
+  O jogo abre em http://localhost:3000. Deixa a janela do servidor aberta.
+
+JOGAR COM AMIGOS
+  1. Carrega em "Criar mesa".
+  2. Envia-lhes a ligação. Eles abrem-na no browser, sem conta nem instalação.
+
+  Na mesma rede: abre tu próprio o jogo pelo endereço "Na tua rede" que o
+  servidor mostra, para a ligação copiada servir também aos outros.
+  Pela internet, escolhe uma:
+  - abrir a porta 3000 (TCP) do router para o teu computador e enviar
+    http://O-TEU-IP-PUBLICO:3000
+  - pôr esta pasta num servidor teu e correr lá: node server.js
+
+  Com HTTPS à frente do servidor, as mãos seguem cifradas entre jogadores.
+  Em HTTP simples o jogo funciona, mas sem essa cifra.
+
+OUTRA PORTA
+  node server.js 8080
